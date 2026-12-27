@@ -51,6 +51,26 @@ fn only_current_input_counts() {
             "contents",
         ),
         (r#"{"prompt":"bluebird"}"#, "prompt"),
+        (
+            r#"{"input":[{"role":"user","content":"bluebird"},{"role":"user","content":"today"}]}"#,
+            "input",
+        ),
+        (
+            r#"{"messages":[{"role":"user","content":"bluebird"},{"role":"user","content":"today"}]}"#,
+            "messages",
+        ),
+        (
+            r#"{"contents":[{"parts":[{"text":"bluebird"}]},{"role":"user","parts":[{"text":"today"}]}]}"#,
+            "contents",
+        ),
+        (
+            r#"{"input":[{"type":"input_text","text":"bluebird"},{"type":"input_text","text":"today"}]}"#,
+            "input",
+        ),
+        (
+            r#"{"messages":[{"role":"user","content":[{"type":"tool_result","content":"ok"},{"type":"text","text":"bluebird"}]}]}"#,
+            "messages",
+        ),
     ] {
         assert!(
             matches!(guard.inspect(body.as_bytes(),""), Decision::Block(_,_,v) if v==source),
@@ -82,6 +102,8 @@ fn ignore_history_tools_metadata_and_attachments() {
         r#"{"messages":[{"role":"user","content":[{"type":"tool_result","content":"bluebird"},{"type":"image","source":{"data":"bluebird"}}]}]}"#,
         r#"{"input":[{"role":"user","content":[{"type":"input_file","file_id":"bluebird"},{"type":"input_text","text":"ok"}]}]}"#,
         r#"{"contents":[{"role":"user","parts":[{"thought":true,"text":"bluebird"},{"functionResponse":{"text":"bluebird"}},{"text":"hello"}]}]}"#,
+        r#"{"messages":[{"role":"user","content":"bluebird"},{"role":"user","content":[{"type":"tool_result","content":"ok"}]},{"role":"user","content":"today"}]}"#,
+        r#"{"contents":[{"parts":[{"text":"bluebird"}]},{"parts":[{"functionResponse":{}}]}]}"#,
         r#"{"input":"bird","instructions":"blue","prompt":"bluebird"}"#,
         r#"{"messages":[{"role":"user","content":"mint"},{"role":"user","content":"plum"}]}"#,
     ] {
@@ -107,4 +129,20 @@ fn invalid_or_disabled() {
     let mut p = example();
     p.rules[0].enabled = false;
     assert!(Guard::new(p).unwrap().find("bluebird").is_none());
+}
+
+#[test]
+fn context_handles_groups_regex_and_long_matches() {
+    let mut policy = example();
+    let group = policy.rules[3].context("plum M int!").unwrap();
+    assert_eq!(serde_json::to_value(group).unwrap()["matched"], "M int");
+    let regex = &mut policy.rules[4];
+    let hit = regex.context("a\ndemo42\nb").unwrap();
+    assert_eq!(serde_json::to_value(hit).unwrap()["matched"], "demo42");
+    regex.value = ".+".into();
+    let hit = regex.context(&"云".repeat(100)).unwrap();
+    assert_eq!(
+        serde_json::to_value(hit).unwrap()["matched"],
+        "云".repeat(80) + "…"
+    );
 }

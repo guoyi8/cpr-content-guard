@@ -71,7 +71,7 @@ fn invalid(message: &str) -> Reply {
 }
 
 // 只在管理页刷新时查目录。目录不可用或 Key 已删除时仍能按 ID 管理。
-async fn key_names(host: &HostClient, ledger: &Ledger) -> BTreeMap<String, String> {
+async fn key_names(host: &HostClient, ledger: &Ledger) -> (BTreeMap<String, String>, bool) {
     let mut pending: BTreeSet<_> = ledger
         .events
         .iter()
@@ -83,7 +83,7 @@ async fn key_names(host: &HostClient, ledger: &Ledger) -> BTreeMap<String, Strin
     let mut seen = BTreeSet::new();
     while !pending.is_empty() {
         let Ok(page) = host.list_keys(KeyListRequest { cursor, limit: 200 }).await else {
-            break;
+            return (names, false);
         };
         for key in page.keys {
             if pending.remove(key.id.as_str()) && !key.name.trim().is_empty() {
@@ -92,11 +92,11 @@ async fn key_names(host: &HostClient, ledger: &Ledger) -> BTreeMap<String, Strin
         }
         let Some(next) = page.next_cursor else { break };
         if !seen.insert(next.clone()) {
-            break;
+            return (names, false);
         }
         cursor = Some(next);
     }
-    names
+    (names, true)
 }
 
 pub async fn handle(app: Arc<App>, call: TypedCall<ManagementRequest>) -> Reply {
@@ -107,10 +107,11 @@ pub async fn handle(app: Arc<App>, call: TypedCall<ManagementRequest>) -> Reply 
     if call.request.method == "GET" && call.request.path == "api/snapshot" {
         let (version, guard) = app.rules(host).await?;
         let (ledger_version, ledger) = Ledger::load(host).await?;
-        let names = key_names(host, &ledger).await;
+        let (names, complete) = key_names(host, &ledger).await;
         return response(
             200,
-            json!({"version":version,"policy":guard.policy,"ledger":ledger.public(),"keyNames":names,"ledgerVersion":ledger_version,
+            json!({"version":version,"policy":guard.policy,"ledger":ledger.public(),"keyNames":names,"keyNamesComplete":complete,"ledgerVersion":ledger_version,
+            "skipped":app.skipped.load(Ordering::Relaxed),
             "checked":app.checked.load(Ordering::Relaxed),"denied":app.denied.load(Ordering::Relaxed)}),
         );
     }
@@ -184,12 +185,12 @@ pub async fn handle(app: Arc<App>, call: TypedCall<ManagementRequest>) -> Reply 
                 else {
                     return invalid("暂停时间应为 1 至 43200 分钟");
                 };
-                change(host, |l| {
+                change(host, None, |l| {
                     l.bans.insert(key.into(), now() + minutes * 60);
                 })
                 .await?;
             } else {
-                change(host, |l| l.release(key)).await?;
+                change(host, None, |l| l.release(key)).await?;
             }
             response(200, json!({"ok":true}))
         }

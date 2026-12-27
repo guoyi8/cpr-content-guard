@@ -25,12 +25,23 @@ const key = ref(''),
   filter = ref(''),
   transfer = ref(''),
   confirm = ref('')
+const previousNames = ref(new Map<string, string>())
+const expanded = ref<number>()
 const pending = ref<Cleanup>()
+const origins: Record<string, string> = {
+  dialogue: '普通对话',
+  agent: '子 Agent',
+  reviewer: '疑似自动审批',
+  classifier: '疑似审批分类',
+  housekeeper: '疑似审批维护',
+  other: '其他请求',
+  unknown: '来源不明',
+}
 const sources: Record<string, string> = {
-  input: '用户输入 · input',
-  messages: '用户消息 · messages',
-  contents: '用户消息 · contents',
-  prompt: '提示词 · prompt',
+  input: 'input',
+  messages: 'messages',
+  contents: 'contents',
+  prompt: 'prompt',
   search: '搜索词',
   format: '请求格式',
 }
@@ -107,6 +118,15 @@ async function run(fn: () => Promise<void>) {
 async function load() {
   pending.value = undefined
   const fresh = await snapshot()
+  const previous = new Map<string, string>()
+  if (!fresh.keyNamesComplete) {
+    for (const id of Object.keys(fresh.ledger.bans)) {
+      const name = keyName(id) || previousNames.value.get(id)
+      if (name && !Object.hasOwn(fresh.keyNames, id)) previous.set(id, name)
+    }
+  }
+  previousNames.value = previous
+  expanded.value = undefined
   if (!dirty.value) {
     data.value = fresh
     draft.value = JSON.parse(JSON.stringify(fresh.policy))
@@ -115,8 +135,10 @@ async function load() {
       ledgerVersion: fresh.ledgerVersion,
       ledger: fresh.ledger,
       keyNames: fresh.keyNames,
+      keyNamesComplete: fresh.keyNamesComplete,
       checked: fresh.checked,
       denied: fresh.denied,
+      skipped: fresh.skipped,
     })
   }
 }
@@ -180,6 +202,7 @@ run(load)
         :aria-pressed="tab === i"
         @click="() => {
           pending = undefined
+          expanded = undefined
           tab = i
           notice = error = confirm = ''
         }"
@@ -208,6 +231,9 @@ run(load)
           {{ k }}<strong>{{ v.toLocaleString() }}</strong>
         </div>
       </div>
+      <p v-if="data.skipped" role="alert">
+        本进程有 {{ data.skipped }} 次因插件异常跳过检查并转发，请检查插件状态和存储
+      </p>
       <div class="bar">
         <h2>最近拦截</h2>
         <span>最多 128 条 · 本地时间</span>
@@ -243,30 +269,63 @@ run(load)
               <th>Key 名称 / ID</th>
               <th>模型</th>
               <th>类别 / 编号</th>
-              <th>来源</th>
+              <th>命中内容</th>
+              <th>请求来源 / 命中字段</th>
               <th>处罚计数</th>
               <th>操作</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="(e, i) in data.ledger.events" :key="i">
-              <td>{{ date(e.at) }}</td>
-              <td><KeyIdentity :id="e.key" :name="keyName(e.key)" /></td>
-              <td>{{ e.model || '—' }}</td>
-              <td>{{ category(e.category) }} · {{ e.rule }}</td>
-              <td>{{ sources[e.source ?? ''] ?? '旧记录' }}</td>
-              <td>{{ e.counted ? '已计入' : '未计入' }}</td>
-              <td>
-                <button
-                  @click="() => {
-                    key = e.key
-                    tab = 2
-                  }"
-                >
-                  管理
-                </button>
-              </td>
-            </tr>
+            <template v-for="(e, i) in data.ledger.events" :key="i">
+              <tr>
+                <td>{{ date(e.at) }}</td>
+                <td><KeyIdentity :id="e.key" :name="keyName(e.key)" /></td>
+                <td>{{ e.model || '—' }}</td>
+                <td>{{ category(e.category) }} · {{ e.rule }}</td>
+                <td class="hit">
+                  <template v-if="e.detail">
+                    <small v-if="e.detail.kind !== 'keyword'">{{ kinds[e.detail.kind] }} · </small>{{ e.detail.value }}
+                  </template>
+                  <small v-else>{{ e.source === 'format' ? '格式异常' : '未保存' }}</small>
+                </td>
+                <td>
+                  {{ e.origin ? origins[e.origin] ?? '来源不明' : '旧记录' }}
+                  <div v-if="e.source"><small>{{ sources[e.source] ?? e.source }}</small></div>
+                </td>
+                <td>{{ e.counted ? '已计入' : '未计入' }}</td>
+                <td>
+                  <button
+                    class="details-toggle"
+                    :aria-expanded="expanded === i"
+                    @click="expanded = expanded === i ? undefined : i"
+                  >{{ expanded === i ? '收起' : '详情' }}</button>
+                  <button
+                    @click="() => {
+                      expanded = undefined
+                      key = e.key
+                      tab = 2
+                    }"
+                  >
+                    管理
+                  </button>
+                </td>
+              </tr>
+              <tr v-if="expanded === i">
+                <td colspan="8" class="hit-detail">
+                  <template v-if="e.detail">
+                    <b>{{ kinds[e.detail.kind] }} · {{ e.rule }}</b>
+                    <div>{{ e.detail.value }}</div>
+                    <small v-if="e.detail.kind === 'group'">所有词均命中，片段仅定位第一项</small>
+                    <template v-if="e.detail.context">
+                      <small>命中上下文（规范化后）</small>
+                      <div>{{ e.detail.context.before }}<mark>{{ e.detail.context.matched }}</mark>{{ e.detail.context.after }}</div>
+                    </template>
+                    <small v-else>这次拦截未保存上下文</small>
+                  </template>
+                  <template v-else>{{ e.source === 'format' ? '无法解析请求格式，没有命中词' : '此记录未保留详情，无法还原命中内容' }}</template>
+                </td>
+              </tr>
+            </template>
           </tbody>
         </table>
       </div>
@@ -287,7 +346,7 @@ run(load)
           保存全部规则
         </button>
       </div>
-      <div class="line">
+      <div class="line limits">
         <label
           >窗口（分钟）<input
             type="number"
@@ -309,6 +368,10 @@ run(load)
             min="1"
             max="43200"
         /></label>
+      </div>
+      <div class="line">
+        <label><input type="checkbox" v-model="draft.captureContext" aria-describedby="capture-hint" /> 保存命中上下文</label>
+        <small id="capture-hint">命中部分最多 80 字，前后各 50 字，可能包含敏感信息。关闭后停止记录新片段，清空拦截记录可删除已有片段</small>
       </div>
       <div class="line">
         <input
@@ -381,14 +444,16 @@ run(load)
       <h2>暂停 Key</h2>
       <b v-if="keyName(key)" class="selected-key">{{ keyName(key) }}</b>
       <p>仅限制本插件覆盖的请求。共用该 Key 的用户都会受到影响</p>
-      <div class="line">
-        <input
-          aria-label="Key ID"
-          placeholder="输入 Client Key ID，不要填写密钥"
-          v-model.trim="key"
-        />
+      <div class="line pause-form">
+        <label>
+          Key ID
+          <input
+            placeholder="输入 Client Key ID，不要填写密钥"
+            v-model.trim="key"
+          />
+        </label>
         <label
-          >分钟
+          >暂停（分钟）
           <input type="number" v-model.number="minutes" min="1" max="43200"
         /></label>
         <button
@@ -409,7 +474,12 @@ run(load)
         <button @click="applyCleanup('reset-penalties')">确认重置处罚</button>
       </div>
       <div class="bar" v-for="(until, id) in data.ledger.bans" :key="id">
-        <KeyIdentity :id="String(id)" :name="keyName(String(id))" />
+        <div>
+          <KeyIdentity :id="String(id)" :name="keyName(String(id)) || previousNames.get(String(id))" />
+          <small v-if="!keyName(String(id))">
+            {{ previousNames.has(String(id)) ? '上次查询的名称' : data.keyNamesComplete ? '未命名或已删除' : '名称查询失败，请刷新' }}
+          </small>
+        </div>
         <span>{{ date(until) }} 恢复</span>
         <button
           @click="

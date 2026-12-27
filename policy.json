@@ -1,4 +1,5 @@
 {
+  "captureContext": true,
   "rules": [
     {
       "id": "R01-1",

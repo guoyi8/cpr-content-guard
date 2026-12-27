@@ -16,6 +16,10 @@ class Host:
         self.calls = -1
         self.forwarded = 0
         self.unavailable = False
+        self.fail_write = False
+        self.stall_write = False
+        self.drop_ack = False
+        self.stall_read = False
         self.directory_offline = False
         with tarfile.open(package) as tar:
             manifest = json.load(tar.extractfile("plugin.json"))
@@ -70,7 +74,7 @@ class Host:
             **self.identity,
             call_id=self.calls,
             stage=stage,
-            timeout_ms=5000,
+            timeout_ms=200 if self.stall_write or self.drop_ack or self.stall_read else 5000,
             resource_stream=stage == "request",
             resource_scope_id=str(self.calls),
             request_id="test",
@@ -93,11 +97,13 @@ class Host:
                 return msg, data, payload
             assert kind == "callback", kind
             op = msg["method"]
+            if (self.stall_write and op == "host.state.put") or (self.stall_read and op == "host.state.get"):
+                continue
             if op == "host.middleware.next":
                 self.forwarded += 1
                 assert data["body"] == "preserve" and not payload
                 out = dict(response="mock", protocol=params["protocol"], status=200)
-            elif self.unavailable or (op == "host.keys.list" and self.directory_offline):
+            elif self.unavailable or (self.fail_write and op == "host.state.put") or (op == "host.keys.list" and self.directory_offline):
                 self.send(
                     dict(
                         type="error",
@@ -137,6 +143,9 @@ class Host:
                     continue
                 out = dict(version=(v or 0) + 1)
                 self.state[key] = dict(**out, value=data["value"], schema_version=1)
+                if self.drop_ack:
+                    self.drop_ack = False
+                    continue
             self.send(dict(type="result", id=msg["id"]), out)
 
     def api(self, path, body=None, status=200):
@@ -161,12 +170,14 @@ class Host:
         endpoint="/v1/responses",
         key="mock",
         code="content_guard_blocked",
+        headers=(),
     ):
         before = self.forwarded
         meta, out, _ = self.invoke(
             "middleware.handle",
             dict(
                 mount="request",
+                headers=[dict(name=k, value=list(v.encode())) for k, v in headers],
                 request_id="test",
                 client_key_id=key,
                 settings_sources={},
@@ -189,20 +200,30 @@ class Host:
         assert self.forwarded == before + int(allowed)
         if allowed:
             assert out and out["response"] == "mock", meta
-        elif transport == "web_socket":
-            assert (
-                meta["error"]["code"] == "rejected"
-                and meta["error"]["send_state"] == "not_sent"
-            )
-
         else:
             assert meta["type"] == "result" and not out.get("response"), meta
-            assert out["status"] == (503 if code == "content_guard_unavailable" else 400), out
-            assert out["body"] == {"kind": "stream", "framing": "json_document"}
+            assert out["status"] == 400, out
+            framing = "json_document" if transport == "web_socket" else "raw_bytes"
+            assert out["body"] == {"kind": "stream", "framing": framing}
+            if transport != "web_socket":
+                assert any(header["name"] == "content-type" and bytes(header["value"]) == b"application/json"
+                           for header in out["header_mutations"])
+            if transport == "web_socket":
+                frame, _, wire = self.read()
+                assert frame["type"] == "stream" and frame["id"] == self.calls
+                assert wire[:14] == b"GMB1" + bytes(10)
+                created = json.loads(wire[14:])
+                assert created["type"] == "response.created" and created["response"]["status"] == "in_progress"
             frame, _, wire = self.read()
             assert frame["type"] == "stream" and frame["id"] == self.calls
             assert wire[:14] == b"GMB1" + bytes(9) + bytes([1])
-            error = json.loads(wire[14:])["error"]
+            body = json.loads(wire[14:])
+            error = body["error"]
+            if transport == "web_socket":
+                assert body["type"] == "error" and body["status"] == out["status"]
+                assert body["headers"]["x-request-id"] == body["request_id"] == "test"
+                assert body["response"]["id"] == created["response"]["id"]
+                assert body["response"]["status"] == "failed" and body["response"]["error"] == error
             assert error["code"] == code and error["message"], error
             end, _, _ = self.read()
             assert end["type"] == "end" and end["id"] == self.calls and not end.get("error")
@@ -221,6 +242,8 @@ def test(package):
         assert registration["pages"][0]["entry"] == "web/index.html"
         assert len(registration["resources"]) == 3
         p = snapshot["policy"]
+        assert p["captureContext"] is True
+        p["captureContext"] = False
         strict = Path(__file__).resolve().parents[1] / "rules/strict.json"
         if strict.exists():
             rules = json.loads(strict.read_text(encoding="utf-8"))
@@ -250,7 +273,7 @@ def test(package):
         h.api("save", dict(version=0, policy=p), 409)
         h.check(None, True, endpoint="/v1/models")
         h.check(None, code="content_guard_uninspectable")
-        h.check({"input": "hello"}, key="", code="content_guard_uninspectable")
+        h.check({"input": "hello"}, key="", allowed=True)
         h.check({"input": "hello"}, True)
         h.check({"input": "hello"}, True, transport="http_sse")
         image = {"type": "input_image", "image_url": "data:image/png;base64,bluebird"}
@@ -261,6 +284,7 @@ def test(package):
         h.check(mixed)
         event = h.api("snapshot")["ledger"]["events"][0]
         assert event["rule"] == "TEST" and event["counted"] and event["source"] == "input"
+        assert event["detail"] == {"kind": "keyword", "value": "bluebird"}
         mixed["input"][0]["content"].reverse()
         h.check(mixed)
         assert not h.api("snapshot")["ledger"]["events"][0]["counted"]
@@ -275,7 +299,8 @@ def test(package):
             allowed=True, endpoint="/v1/messages",
         )
         h.check({"input": "bluebird 1"})
-        h.check({"input": "bluebird 1"}, transport="http_sse")
+        h.check({"input": "Blue Bird  1"}, transport="http_sse")
+        assert not h.api("snapshot")["ledger"]["events"][0]["counted"]
         h.check({"input": "bluebird 2"}, transport="web_socket")
         h.check({"input": "hello"}, True, transport="web_socket")
         h.check(
@@ -283,7 +308,9 @@ def test(package):
             endpoint="/v1/alpha/search",
         )
         h.check({"input": "hello"}, code="content_guard_key_paused")
-        assert "bluebird" not in json.dumps(state["ledger"]).lower()
+        h.check({"input": "hello"}, transport="web_socket", code="content_guard_key_paused")
+        assert "bluebird 1" not in json.dumps(state["ledger"]).lower()
+        assert all("context" not in e.get("detail", {}) for e in state["ledger"]["value"]["events"])
         h.close()
         h = Host(package, d, state)
         h.api("ban", dict(key="manual", minutes=1))
@@ -291,6 +318,7 @@ def test(package):
         assert snapshot["keyNames"] == {"mock": "Team A", "manual": "Team B"}
         h.directory_offline = True
         fallback = h.api("snapshot")
+        assert snapshot["keyNamesComplete"] and not fallback["keyNamesComplete"]
         assert fallback["keyNames"] == {} and fallback["ledger"] == snapshot["ledger"]
         h.directory_offline = False
         h.api("release", dict(key="manual"))
@@ -312,6 +340,7 @@ def test(package):
         h.api("clear-events",dict(ledgerVersion=before["ledgerVersion"]),400)
         h.api("clear-events",dict(ledgerVersion=h.api("snapshot")["ledgerVersion"]))
         after = h.api("snapshot")
+        assert after["keyNames"] == {"manual": "Team B"}
         assert not after["ledger"]["events"] and after["ledger"]["total"] == 0
         assert "manual" in after["ledger"]["bans"] and state["ledger"]["value"]["strikes"]["other"]
         h.check({"input":"bluebird two"},key="other")
@@ -320,11 +349,92 @@ def test(package):
         reset = h.api("snapshot")
         assert not reset["ledger"]["bans"] and not state["ledger"]["value"].get("strikes")
         assert reset["ledger"]["events"] == current["ledger"]["events"] and reset["policy"] == p
+        enabled = p.copy()
+        del enabled["captureContext"]  # 旧配置缺少开关时采用默认值
+        version = h.api("save", dict(version=reset["version"], policy=enabled))["version"]
+        h.check({"input": "前" * 54 + "Ｂlue Bird" + "后" * 51})
+        detail = h.api("snapshot")["ledger"]["events"][0]["detail"]
+        assert detail["context"] == dict(before="前"*50, matched="Blue Bird", after="后"*50)
+        h.api("save", dict(version=version, policy=p))
+        h.check({"input": "private BlueBird"})
+        events = h.api("snapshot")["ledger"]["events"]
+        assert "context" not in events[0]["detail"] and events[1]["detail"] == detail
+        assert "private" not in json.dumps(state["ledger"])
+        before = h.api("snapshot")
+        assert before["skipped"] == 0
+        h.fail_write = True
+        for transport in ("http_json", "http_sse", "web_socket"):
+            h.check({"messages": [{"role": "user", "content": "bluebird"},
+                                  {"role": "user", "content": "today"}]},
+                    transport=transport, key="failed", allowed=True)
+        h.fail_write = False
+        after = h.api("snapshot")
+        assert after["ledger"] == before["ledger"] and after["skipped"] == 3
+        h.stall_write = True
+        h.check({"input": "bluebird"}, key="failed", allowed=True)
+        h.stall_write = False
+        stalled = h.api("snapshot")
+        assert stalled["skipped"] == 4 and stalled["ledger"] == before["ledger"]
+        h.drop_ack = True
+        h.check({"input": "bluebird"}, allowed=True, key="failed")
+        assert not h.drop_ack
+        h.stall_read = True
+        h.check({"input": "bluebird"}, allowed=True, key="failed")
+        h.stall_read = False
         h.unavailable = True
-        h.check({"input": "hello"}, key="other", code="content_guard_unavailable")
+        for transport in ("http_json", "http_sse", "web_socket"):
+            h.check({"input": "bluebird"}, transport=transport, key="failed", allowed=True)
+        h.unavailable = False
+        final = h.api("snapshot")
+        assert final["skipped"] == 9
+        assert final["ledger"] == before["ledger"]
+        assert final["denied"] == before["denied"] and final["checked"] == before["checked"]
+        assert "failed" not in state["ledger"]["value"].get("strikes", {})
+        h.check({"input": "bluebird"}, key="failed")
+        assert h.api("snapshot")["ledger"]["events"][0]["counted"]
+        # 审批命中仍拒绝并记事件，不占用普通用户的去重或处罚窗口。
+        agent = "x-openai-subagent"
+        turn = "x-codex-turn-metadata"
+        review = {agent: "guardian", turn: json.dumps({"thread_source": "guardian_review"})}
+        for name, metadata, transport in [
+            ("reviewer", review, "http_json"),
+            ("classifier", {agent: "guardian", turn: json.dumps({"thread_source": "guardian_classifier"})}, "http_sse"),
+            ("housekeeper", {agent: "guardian", turn: json.dumps({"turn_trigger": "guardian_housekeeper"})}, "web_socket"),
+        ]:
+            body = {"input": "bluebird " + name}
+            headers = ()
+            if transport == "http_sse":
+                headers = metadata.items()
+            else:
+                body["client_metadata"] = metadata
+            h.check(body, key="review", transport=transport, headers=headers)
+            ledger = h.api("snapshot")["ledger"]
+            event = ledger["events"][0]
+            assert event["origin"] == name and not event["counted"]
+            assert event["source"] == "input" and "review" not in ledger["bans"]
+            assert "review" not in state["ledger"]["value"].get("strikes", {})
+        h.check({"input": "bluebird reviewer"}, key="review")
+        assert h.api("snapshot")["ledger"]["events"][0]["counted"]
+        for i, (origin, metadata, headers, transport) in enumerate([
+            ("dialogue", {}, review.items(), "web_socket"),
+            ("agent", {agent: "collab_spawn"}, (), "http_json"),
+            ("unknown", review, [(agent, "collab_spawn")], "http_json"),
+            ("unknown", {agent: "guardian"}, [(turn, review[turn])], "http_json"),
+            ("unknown", review, [(agent, "guardian")] * 2, "http_json"),
+            ("unknown", review, [("x-codex-guardian", "classifier")], "http_json"),
+            ("unknown", {agent: "guardian", turn: "bad"}, (), "http_json"),
+            ("unknown", ["guardian", review[turn]], (), "http_json"),
+            ("unknown", review, [(turn, json.dumps({"turn_trigger": "guardian_classifier"}))], "http_json"),
+        ]):
+            h.check({"input": "bluebird", "client_metadata": metadata},
+                    key=f"ordinary-{i}", headers=headers, transport=transport)
+            event = h.api("snapshot")["ledger"]["events"][0]
+            assert event["origin"] == origin and event["counted"]
+        h.api("ban", dict(key="review", minutes=1))
+        h.check({"input": "hello", "client_metadata": review}, key="review", code="content_guard_key_paused")
         h.close()
         print(
-            "PASS: HTTP 400/503, SSE, WebSocket, no next on reject, CAS, restart, isolation"
+            "PASS: HTTP 400, fail-open, SSE, WebSocket, no next on reject, CAS, restart, isolation, Guardian attribution"
         )
 
 

@@ -1,6 +1,6 @@
 [package]
 name = "codex-proxy-content-guard"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 rust-version = "1.99.1"
 license = "Apache-2.0"
@@ -11,6 +11,6 @@ gateway-plugin-sdk = { git = "https://github.com/zyycn/codex-proxy-rs.git", rev 
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-tokio = { version = "1", features = ["io-std","macros","rt"] }
+tokio = { version = "1", features = ["io-std","macros","rt","time"] }
 unicode-normalization = "0.1"
 sha2 = "0.11"

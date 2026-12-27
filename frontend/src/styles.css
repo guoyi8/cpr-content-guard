@@ -44,9 +44,13 @@ input:not([type='checkbox']),
 textarea {
   width: 100%;
 }
-input[type='number'] {
-  max-width: 110px;
-  margin-left: 6px;
+input[type='checkbox'] {
+  margin: 0;
+}
+label:has(input[type='checkbox']) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 button,
 summary {
@@ -88,6 +92,19 @@ nav {
 }
 .line > input {
   flex: 1 1 200px;
+}
+.limits label,
+.pause-form label {
+  display: grid;
+  gap: 4px;
+  width: 140px;
+  min-width: 0;
+}
+.pause-form {
+  align-items: end;
+}
+.pause-form label:first-child {
+  flex: 1 1 260px;
 }
 h2 {
   font-size: 16px;
@@ -150,7 +167,20 @@ tr:hover {
 }
 .rule {
   grid-template-columns: 65px 1fr 1fr 100px 2.5fr 65px;
+  align-items: start;
   margin: 10px 0;
+}
+.pause-form input,
+.pause-form button,
+.rule > :not(label),
+.rule label:first-child,
+.rule input[list] {
+  height: 38px;
+}
+.rule small {
+  display: block;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
 }
 .rule label {
   min-width: 0;
@@ -159,6 +189,20 @@ summary {
   padding: 8px 0;
 }
 @media (max-width: 760px) {
+  .limits {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: end;
+  }
+  .limits label {
+    width: auto;
+  }
+  .pause-form label:first-child {
+    flex-basis: 100%;
+  }
+  .pause-form label:nth-child(2) {
+    flex: 1;
+  }
   .metrics,
   .rule {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -166,7 +210,8 @@ summary {
   .rule {
     margin-bottom: 24px;
   }
-  .rule input[aria-label='规则内容'] {
+  .rule input[aria-label='规则内容'],
+  .rule button {
     grid-column: 1/-1;
   }
   nav {
@@ -198,5 +243,26 @@ summary {
   accent-color: var(--brand);
 }
 .selected-key {
+  overflow-wrap: anywhere;
+}
+.hit {
+  max-width: 14em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.details-toggle {
+  margin-right: 6px;
+}
+.hit-detail {
+  background: var(--surface);
+  white-space: normal;
+}
+.hit-detail small {
+  display: block;
+  margin-top: 6px;
+}
+.hit-detail div {
+  max-width: min(80ch, 90vw);
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }

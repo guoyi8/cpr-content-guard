@@ -7,16 +7,19 @@ export interface Rule {
   enabled: boolean
 }
 export interface Policy {
+  captureContext: boolean
   rules: Rule[]
   window: number
   threshold: number
   duration: number
 }
 export interface Snapshot {
+  keyNamesComplete: boolean
   keyNames: Record<string, string>
   ledgerVersion: number
   checked: number
   denied: number
+  skipped: number
   version: number
   policy: Policy
   ledger: {
@@ -30,6 +33,12 @@ export interface Snapshot {
       category: string
       counted: boolean
       source?: string
+      origin?: string
+      detail?: {
+        kind: Rule['kind']
+        value: string
+        context?: { before: string; matched: string; after: string }
+      }
     }[]
   }
 }
