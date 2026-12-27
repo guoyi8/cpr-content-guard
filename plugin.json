@@ -1,0 +1,60 @@
+{
+  "manifestVersion": 2,
+  "publisher": "guoyi",
+  "license": "Apache-2.0",
+  "name": "content-guard",
+  "displayName": "本地内容拦截",
+  "version": "0.2.0",
+  "description": "在模型请求选号前检查本轮用户文字，命中本地规则时拒绝整条请求",
+  "engines": {
+    "codex-proxy-rs": ">=3.33.0"
+  },
+  "runtime": "trustedProcess",
+  "main": "bin/codex-proxy-content-guard",
+  "contributes": {
+    "middleware": {
+      "version": 6,
+      "stages": [
+        "request"
+      ],
+      "inputFormats": [
+        "openai",
+        "chat_completions",
+        "anthropic",
+        "genai"
+      ],
+      "outputFormats": [
+        "openai",
+        "chat_completions",
+        "anthropic",
+        "genai"
+      ]
+    },
+    "management": {
+      "version": 2
+    }
+  },
+  "configurationSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+  },
+  "resources": {
+    "web/index.html": "text/html",
+    "web/app.js": "text/javascript",
+    "web/app.css": "text/css"
+  },
+  "state": [
+    {
+      "namespace": "guard",
+      "schemaVersion": 1,
+      "schema": {
+        "type": "object"
+      },
+      "maximumRecords": 2,
+      "maximumBytes": 524288,
+      "maximumValueBytes": 262144,
+      "migratesFrom": []
+    }
+  ]
+}

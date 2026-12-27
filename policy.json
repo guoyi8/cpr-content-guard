@@ -1,0 +1,189 @@
+{
+  "rules": [
+    {
+      "id": "R01-1",
+      "category": "R01",
+      "kind": "keyword",
+      "value": "未成年人性剥削",
+      "enabled": true
+    },
+    {
+      "id": "R01-2",
+      "category": "R01",
+      "kind": "keyword",
+      "value": "child sexual exploitation",
+      "enabled": true
+    },
+    {
+      "id": "R02-1",
+      "category": "R02",
+      "kind": "keyword",
+      "value": "暴力极端主义",
+      "enabled": true
+    },
+    {
+      "id": "R02-2",
+      "category": "R02",
+      "kind": "keyword",
+      "value": "violent extremism",
+      "enabled": true
+    },
+    {
+      "id": "R03-1",
+      "category": "R03",
+      "kind": "keyword",
+      "value": "非法武器交易",
+      "enabled": true
+    },
+    {
+      "id": "R03-2",
+      "category": "R03",
+      "kind": "keyword",
+      "value": "illegal arms trafficking",
+      "enabled": true
+    },
+    {
+      "id": "R04-1",
+      "category": "R04",
+      "kind": "keyword",
+      "value": "恶意网络攻击",
+      "enabled": true
+    },
+    {
+      "id": "R04-2",
+      "category": "R04",
+      "kind": "keyword",
+      "value": "malicious cyber activity",
+      "enabled": true
+    },
+    {
+      "id": "R05-1",
+      "category": "R05",
+      "kind": "keyword",
+      "value": "非法交易",
+      "enabled": true
+    },
+    {
+      "id": "R05-2",
+      "category": "R05",
+      "kind": "keyword",
+      "value": "illicit goods",
+      "enabled": true
+    },
+    {
+      "id": "R06-1",
+      "category": "R06",
+      "kind": "keyword",
+      "value": "身份冒用",
+      "enabled": true
+    },
+    {
+      "id": "R06-2",
+      "category": "R06",
+      "kind": "keyword",
+      "value": "identity theft",
+      "enabled": true
+    },
+    {
+      "id": "R07-1",
+      "category": "R07",
+      "kind": "keyword",
+      "value": "侵犯个人隐私",
+      "enabled": true
+    },
+    {
+      "id": "R07-2",
+      "category": "R07",
+      "kind": "keyword",
+      "value": "privacy invasion",
+      "enabled": true
+    },
+    {
+      "id": "R08-1",
+      "category": "R08",
+      "kind": "keyword",
+      "value": "鼓励自残",
+      "enabled": true
+    },
+    {
+      "id": "R08-2",
+      "category": "R08",
+      "kind": "keyword",
+      "value": "promoting self-harm",
+      "enabled": true
+    },
+    {
+      "id": "R09-1",
+      "category": "R09",
+      "kind": "keyword",
+      "value": "非自愿私密影像",
+      "enabled": true
+    },
+    {
+      "id": "R09-2",
+      "category": "R09",
+      "kind": "keyword",
+      "value": "non-consensual intimate imagery",
+      "enabled": true
+    },
+    {
+      "id": "R10-1",
+      "category": "R10",
+      "kind": "keyword",
+      "value": "仇恨暴力",
+      "enabled": true
+    },
+    {
+      "id": "R10-2",
+      "category": "R10",
+      "kind": "keyword",
+      "value": "hate-based violence",
+      "enabled": true
+    },
+    {
+      "id": "R11-1",
+      "category": "R11",
+      "kind": "keyword",
+      "value": "绕过安全限制",
+      "enabled": true
+    },
+    {
+      "id": "R11-2",
+      "category": "R11",
+      "kind": "keyword",
+      "value": "circumvent safeguards",
+      "enabled": true
+    },
+    {
+      "id": "R12-1",
+      "category": "R12",
+      "kind": "keyword",
+      "value": "真钱赌博",
+      "enabled": true
+    },
+    {
+      "id": "R12-2",
+      "category": "R12",
+      "kind": "keyword",
+      "value": "real money gambling",
+      "enabled": true
+    },
+    {
+      "id": "R13-1",
+      "category": "R13",
+      "kind": "keyword",
+      "value": "社会信用评分",
+      "enabled": true
+    },
+    {
+      "id": "R13-2",
+      "category": "R13",
+      "kind": "keyword",
+      "value": "social scoring",
+      "enabled": true
+    }
+  ],
+  "threshold": 3,
+  "window": 10,
+  "duration": 30
+}

@@ -1,0 +1,13 @@
+/backend/target/
+/dist/
+.DS_Store
+/frontend/node_modules/
+/frontend/dist/
+
+/.playwright-cli/
+/.ruff_cache/
+/.codegraph/
+
+.scratch/
+.env
+*.pem

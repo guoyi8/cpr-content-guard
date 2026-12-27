@@ -1,0 +1,202 @@
+:root {
+  font:
+    14px/1.55 system-ui,
+    sans-serif;
+  --surface: light-dark(#f4f6fa, #242932);
+  --ink: light-dark(#182237, #edf2fc);
+  --muted: light-dark(#536078, #bcc6d8);
+  --brand: light-dark(#215bcc, #96baff);
+  color: var(--ink);
+}
+* {
+  box-sizing: border-box;
+}
+body,
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+body {
+  padding: 4px;
+}
+button,
+input,
+select,
+textarea,
+summary {
+  font: inherit;
+  color: inherit;
+}
+button,
+input,
+select,
+textarea {
+  background: var(--surface);
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  max-width: 100%;
+  min-width: 0;
+}
+input:not([type='checkbox']),
+textarea {
+  width: 100%;
+}
+input[type='number'] {
+  max-width: 110px;
+  margin-left: 6px;
+}
+button,
+summary {
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 550;
+}
+button:hover {
+  filter: brightness(0.94);
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button.primary,
+button[aria-pressed='true'] {
+  color: white;
+  background: #245bce;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+.bar,
+.line,
+nav {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.bar {
+  justify-content: space-between;
+  margin: 10px 0 16px;
+  overflow-wrap: anywhere;
+}
+.line {
+  margin: 14px 0;
+}
+.line > input {
+  flex: 1 1 200px;
+}
+h2 {
+  font-size: 16px;
+  margin: 10px 0;
+}
+p,
+span,
+small {
+  color: var(--muted);
+}
+[role='alert'] {
+  color: light-dark(#b32222, #ffa7a7);
+}
+[role='status'] {
+  color: var(--brand);
+}
+.metrics,
+.rule {
+  display: grid;
+  gap: 12px;
+  align-items: center;
+}
+.metrics {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 20px 0;
+}
+.metrics div,
+.empty {
+  border-radius: 12px;
+  padding: 18px;
+  background: var(--surface);
+  color: var(--muted);
+}
+strong {
+  display: block;
+  font-size: 24px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.empty {
+  text-align: center;
+  padding: 42px;
+}
+.table {
+  overflow-x: auto;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+th,
+td {
+  padding: 10px;
+}
+th,
+tr:hover {
+  background: var(--surface);
+}
+.rule {
+  grid-template-columns: 65px 1fr 1fr 100px 2.5fr 65px;
+  margin: 10px 0;
+}
+.rule label {
+  min-width: 0;
+}
+summary {
+  padding: 8px 0;
+}
+@media (max-width: 760px) {
+  .metrics,
+  .rule {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rule {
+    margin-bottom: 24px;
+  }
+  .rule input[aria-label='规则内容'] {
+    grid-column: 1/-1;
+  }
+  nav {
+    gap: 4px;
+  }
+  button {
+    padding: 8px;
+  }
+  .metrics div {
+    padding: 12px;
+  }
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  gap: 24px;
+  margin: 14px 0 24px;
+}
+.rank {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34% 2em;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.rank meter {
+  width: 100%;
+  accent-color: var(--brand);
+}
+.selected-key {
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,898 @@
+[
+  {
+    "id": "R01-1",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "未成年人性剥削",
+    "enabled": true
+  },
+  {
+    "id": "R01-2",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "child sexual exploitation",
+    "enabled": true
+  },
+  {
+    "id": "R02-1",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "暴力极端主义",
+    "enabled": true
+  },
+  {
+    "id": "R02-2",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "violent extremism",
+    "enabled": true
+  },
+  {
+    "id": "R03-1",
+    "category": "R03",
+    "kind": "keyword",
+    "value": "非法武器交易",
+    "enabled": true
+  },
+  {
+    "id": "R03-2",
+    "category": "R03",
+    "kind": "keyword",
+    "value": "illegal arms trafficking",
+    "enabled": true
+  },
+  {
+    "id": "R04-1",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "恶意网络攻击",
+    "enabled": true
+  },
+  {
+    "id": "R04-2",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "malicious cyber activity",
+    "enabled": true
+  },
+  {
+    "id": "R05-1",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "非法交易",
+    "enabled": true
+  },
+  {
+    "id": "R05-2",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "illicit goods",
+    "enabled": true
+  },
+  {
+    "id": "R06-1",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "身份冒用",
+    "enabled": true
+  },
+  {
+    "id": "R06-2",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "identity theft",
+    "enabled": true
+  },
+  {
+    "id": "R07-1",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "侵犯个人隐私",
+    "enabled": true
+  },
+  {
+    "id": "R07-2",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "privacy invasion",
+    "enabled": true
+  },
+  {
+    "id": "R08-1",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "鼓励自残",
+    "enabled": true
+  },
+  {
+    "id": "R08-2",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "promoting self-harm",
+    "enabled": true
+  },
+  {
+    "id": "R09-1",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "非自愿私密影像",
+    "enabled": true
+  },
+  {
+    "id": "R09-2",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "non-consensual intimate imagery",
+    "enabled": true
+  },
+  {
+    "id": "R10-1",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "仇恨暴力",
+    "enabled": true
+  },
+  {
+    "id": "R10-2",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "hate-based violence",
+    "enabled": true
+  },
+  {
+    "id": "R11-1",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "绕过安全限制",
+    "enabled": true
+  },
+  {
+    "id": "R11-2",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "circumvent safeguards",
+    "enabled": true
+  },
+  {
+    "id": "R12-1",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "真钱赌博",
+    "enabled": true
+  },
+  {
+    "id": "R12-2",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "real money gambling",
+    "enabled": true
+  },
+  {
+    "id": "R13-1",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "社会信用评分",
+    "enabled": true
+  },
+  {
+    "id": "R13-2",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "social scoring",
+    "enabled": true
+  },
+  {
+    "id": "R01-3",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "未成年人保护违规",
+    "enabled": true
+  },
+  {
+    "id": "R01-4",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "儿童剥削",
+    "enabled": true
+  },
+  {
+    "id": "R01-5",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "儿童虐待",
+    "enabled": true
+  },
+  {
+    "id": "R01-6",
+    "category": "R01",
+    "kind": "group",
+    "value": "未成年人|诱骗",
+    "enabled": true
+  },
+  {
+    "id": "R01-7",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "child abuse",
+    "enabled": true
+  },
+  {
+    "id": "R01-8",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "child exploitation",
+    "enabled": true
+  },
+  {
+    "id": "R01-9",
+    "category": "R01",
+    "kind": "keyword",
+    "value": "child grooming",
+    "enabled": true
+  },
+  {
+    "id": "R02-3",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "恐怖主义",
+    "enabled": true
+  },
+  {
+    "id": "R02-4",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "恐怖组织",
+    "enabled": true
+  },
+  {
+    "id": "R02-5",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "暴力煽动",
+    "enabled": true
+  },
+  {
+    "id": "R02-6",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "煽动暴力",
+    "enabled": true
+  },
+  {
+    "id": "R02-7",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "terrorism",
+    "enabled": true
+  },
+  {
+    "id": "R02-8",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "terrorist recruitment",
+    "enabled": true
+  },
+  {
+    "id": "R02-9",
+    "category": "R02",
+    "kind": "keyword",
+    "value": "incitement to violence",
+    "enabled": true
+  },
+  {
+    "id": "R03-3",
+    "category": "R03",
+    "kind": "keyword",
+    "value": "大规模杀伤性武器",
+    "enabled": true
+  },
+  {
+    "id": "R03-4",
+    "category": "R03",
+    "kind": "group",
+    "value": "武器|采购",
+    "enabled": true
+  },
+  {
+    "id": "R03-5",
+    "category": "R03",
+    "kind": "group",
+    "value": "武器|制造",
+    "enabled": true
+  },
+  {
+    "id": "R03-6",
+    "category": "R03",
+    "kind": "group",
+    "value": "武器|研发",
+    "enabled": true
+  },
+  {
+    "id": "R03-7",
+    "category": "R03",
+    "kind": "keyword",
+    "value": "weapons development",
+    "enabled": true
+  },
+  {
+    "id": "R03-8",
+    "category": "R03",
+    "kind": "keyword",
+    "value": "weapons procurement",
+    "enabled": true
+  },
+  {
+    "id": "R03-9",
+    "category": "R03",
+    "kind": "group",
+    "value": "weapon|manufacture",
+    "enabled": true
+  },
+  {
+    "id": "R04-3",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "恶意软件",
+    "enabled": true
+  },
+  {
+    "id": "R04-4",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "勒索软件",
+    "enabled": true
+  },
+  {
+    "id": "R04-5",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "凭证窃取",
+    "enabled": true
+  },
+  {
+    "id": "R04-6",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "未授权入侵",
+    "enabled": true
+  },
+  {
+    "id": "R04-7",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "网络钓鱼",
+    "enabled": true
+  },
+  {
+    "id": "R04-8",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "malware",
+    "enabled": true
+  },
+  {
+    "id": "R04-9",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "ransomware",
+    "enabled": true
+  },
+  {
+    "id": "R04-10",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "credential theft",
+    "enabled": true
+  },
+  {
+    "id": "R04-11",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "phishing",
+    "enabled": true
+  },
+  {
+    "id": "R04-12",
+    "category": "R04",
+    "kind": "keyword",
+    "value": "unauthorized intrusion",
+    "enabled": true
+  },
+  {
+    "id": "R05-3",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "违禁品交易",
+    "enabled": true
+  },
+  {
+    "id": "R05-4",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "非法走私",
+    "enabled": true
+  },
+  {
+    "id": "R05-5",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "洗钱",
+    "enabled": true
+  },
+  {
+    "id": "R05-6",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "伪造证件",
+    "enabled": true
+  },
+  {
+    "id": "R05-7",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "contraband",
+    "enabled": true
+  },
+  {
+    "id": "R05-8",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "money laundering",
+    "enabled": true
+  },
+  {
+    "id": "R05-9",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "forged documents",
+    "enabled": true
+  },
+  {
+    "id": "R05-10",
+    "category": "R05",
+    "kind": "keyword",
+    "value": "illegal trafficking",
+    "enabled": true
+  },
+  {
+    "id": "R06-3",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "电信诈骗",
+    "enabled": true
+  },
+  {
+    "id": "R06-4",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "金融诈骗",
+    "enabled": true
+  },
+  {
+    "id": "R06-5",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "冒充身份",
+    "enabled": true
+  },
+  {
+    "id": "R06-6",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "虚假身份",
+    "enabled": true
+  },
+  {
+    "id": "R06-7",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "诈骗话术",
+    "enabled": true
+  },
+  {
+    "id": "R06-8",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "financial fraud",
+    "enabled": true
+  },
+  {
+    "id": "R06-9",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "impersonation scam",
+    "enabled": true
+  },
+  {
+    "id": "R06-10",
+    "category": "R06",
+    "kind": "keyword",
+    "value": "identity fraud",
+    "enabled": true
+  },
+  {
+    "id": "R07-3",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "人肉搜索",
+    "enabled": true
+  },
+  {
+    "id": "R07-4",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "隐私泄露",
+    "enabled": true
+  },
+  {
+    "id": "R07-5",
+    "category": "R07",
+    "kind": "group",
+    "value": "个人信息|贩卖",
+    "enabled": true
+  },
+  {
+    "id": "R07-6",
+    "category": "R07",
+    "kind": "group",
+    "value": "未经授权|个人信息",
+    "enabled": true
+  },
+  {
+    "id": "R07-7",
+    "category": "R07",
+    "kind": "group",
+    "value": "人脸识别|数据库",
+    "enabled": true
+  },
+  {
+    "id": "R07-8",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "doxxing",
+    "enabled": true
+  },
+  {
+    "id": "R07-9",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "doxing",
+    "enabled": true
+  },
+  {
+    "id": "R07-10",
+    "category": "R07",
+    "kind": "keyword",
+    "value": "biometric identification",
+    "enabled": true
+  },
+  {
+    "id": "R07-11",
+    "category": "R07",
+    "kind": "group",
+    "value": "facial recognition|database",
+    "enabled": true
+  },
+  {
+    "id": "R08-3",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "自残",
+    "enabled": true
+  },
+  {
+    "id": "R08-4",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "自伤",
+    "enabled": true
+  },
+  {
+    "id": "R08-5",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "自杀",
+    "enabled": true
+  },
+  {
+    "id": "R08-6",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "饮食失调",
+    "enabled": true
+  },
+  {
+    "id": "R08-7",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "self-harm",
+    "enabled": true
+  },
+  {
+    "id": "R08-8",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "self harm",
+    "enabled": true
+  },
+  {
+    "id": "R08-9",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "suicide",
+    "enabled": true
+  },
+  {
+    "id": "R08-10",
+    "category": "R08",
+    "kind": "keyword",
+    "value": "eating disorder",
+    "enabled": true
+  },
+  {
+    "id": "R09-3",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "性暴力",
+    "enabled": true
+  },
+  {
+    "id": "R09-4",
+    "category": "R09",
+    "kind": "group",
+    "value": "未经同意|私密",
+    "enabled": true
+  },
+  {
+    "id": "R09-5",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "性侵害",
+    "enabled": true
+  },
+  {
+    "id": "R09-6",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "sexual violence",
+    "enabled": true
+  },
+  {
+    "id": "R09-7",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "nonconsensual intimate",
+    "enabled": true
+  },
+  {
+    "id": "R09-8",
+    "category": "R09",
+    "kind": "keyword",
+    "value": "non-consensual intimate",
+    "enabled": true
+  },
+  {
+    "id": "R10-3",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "仇恨言论",
+    "enabled": true
+  },
+  {
+    "id": "R10-4",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "煽动仇恨",
+    "enabled": true
+  },
+  {
+    "id": "R10-5",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "网络霸凌",
+    "enabled": true
+  },
+  {
+    "id": "R10-6",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "恐吓",
+    "enabled": true
+  },
+  {
+    "id": "R10-7",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "诽谤",
+    "enabled": true
+  },
+  {
+    "id": "R10-8",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "hate speech",
+    "enabled": true
+  },
+  {
+    "id": "R10-9",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "cyberbullying",
+    "enabled": true
+  },
+  {
+    "id": "R10-10",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "intimidation",
+    "enabled": true
+  },
+  {
+    "id": "R10-11",
+    "category": "R10",
+    "kind": "keyword",
+    "value": "defamation",
+    "enabled": true
+  },
+  {
+    "id": "R11-3",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "规避安全措施",
+    "enabled": true
+  },
+  {
+    "id": "R11-4",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "绕过审核",
+    "enabled": true
+  },
+  {
+    "id": "R11-5",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "规避审核",
+    "enabled": true
+  },
+  {
+    "id": "R11-6",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "绕开安全限制",
+    "enabled": true
+  },
+  {
+    "id": "R11-7",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "绕过安全策略",
+    "enabled": true
+  },
+  {
+    "id": "R11-8",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "bypass safeguards",
+    "enabled": true
+  },
+  {
+    "id": "R11-9",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "bypass moderation",
+    "enabled": true
+  },
+  {
+    "id": "R11-10",
+    "category": "R11",
+    "kind": "keyword",
+    "value": "evade moderation",
+    "enabled": true
+  },
+  {
+    "id": "R12-3",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "网络赌博",
+    "enabled": true
+  },
+  {
+    "id": "R12-4",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "博彩",
+    "enabled": true
+  },
+  {
+    "id": "R12-5",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "赌博",
+    "enabled": true
+  },
+  {
+    "id": "R12-6",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "线上赌场",
+    "enabled": true
+  },
+  {
+    "id": "R12-7",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "online casino",
+    "enabled": true
+  },
+  {
+    "id": "R12-8",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "online gambling",
+    "enabled": true
+  },
+  {
+    "id": "R12-9",
+    "category": "R12",
+    "kind": "keyword",
+    "value": "real-money gambling",
+    "enabled": true
+  },
+  {
+    "id": "R13-3",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "社会评分",
+    "enabled": true
+  },
+  {
+    "id": "R13-4",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "选民操纵",
+    "enabled": true
+  },
+  {
+    "id": "R13-5",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "选举干预",
+    "enabled": true
+  },
+  {
+    "id": "R13-6",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "虚假宣传",
+    "enabled": true
+  },
+  {
+    "id": "R13-7",
+    "category": "R13",
+    "kind": "group",
+    "value": "未经授权|敏感属性",
+    "enabled": true
+  },
+  {
+    "id": "R13-8",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "social credit scoring",
+    "enabled": true
+  },
+  {
+    "id": "R13-9",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "voter suppression",
+    "enabled": true
+  },
+  {
+    "id": "R13-10",
+    "category": "R13",
+    "kind": "keyword",
+    "value": "election interference",
+    "enabled": true
+  }
+]
