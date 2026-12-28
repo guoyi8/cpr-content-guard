@@ -1,13 +1,13 @@
 # CPR 本地内容拦截插件
 
-`guoyi.content-guard` 0.2.1 在 CPR 的 request 中间件检查模型请求。正常命中时拒绝请求。插件自身故障时跳过检查，原请求继续交给下游。正常请求保留原始字节，插件不接入模型、外部审核 API、遥测或远程词库。规则和管理操作通过 CPR 本身完成。
+`guoyi.content-guard` 0.2.2 在 CPR 的 request 中间件检查模型请求。正常命中时拒绝请求。插件自身故障时跳过检查，原请求继续交给下游。正常请求保留原始字节，插件不接入模型、外部审核 API、遥测或远程词库。规则和管理操作通过 CPR 本身完成。
 
 ![模拟数据下的拦截记录与 Key 排行](docs/events.png)
 
 ## 安装前
 
 1. 核实 **运行 CPR 的机器或容器** 的架构。选择 [Releases](https://github.com/guoyi8/cpr-content-guard/releases) 中的同平台安装包。在下载目录运行 `shasum -a 256 -c *.sha256`。只安装可信构建，插件是与宿主同权限的进程。
-2. 宿主版本要求为 `>=3.33.0`，仅匹配正式版，不设上限。需要 manifest v2、插件协议 v7、middleware v6、management v2。3.32.0 的插件协议仍为 v6，3.33.0 至 3.69.0 的 69 个正式标签均声明所需能力。新版本仍需核对宿主能力清单。仅支持中间件 v7 的宿主无法加载此包。以上结论来自版本清单和 SDK 校验，未逐版部署。
+2. 需要 CPR 正式版 `>=3.70.0`，宿主须支持 manifest v2、RPC v9、middleware v7 和 management v2。使用 CPR 3.69.0 时请保留插件 0.2.1。
 3. 在 CPR 插件管理中校验安装包，确认后安装。检查 request 绑定和管理页面注册状态，如需在插件进程不可用时也继续请求，选择宿主的委托下游策略。插件内部故障与宿主级故障分别处理。空范围匹配所有请求，先在隔离环境或测试 Key 上验证。若有其他改写输入的 request 插件，请将本插件置于这些插件之后。可在绑定中限制适用的 Key 或分组。
 4. 默认是 [26 条中英文起始规则](policy.json)。需要更严格的覆盖时，在「内容安全 → 规则库 → 批量导入 / 导出」粘贴 [严格版 128 条规则数组](rules/strict.json)，选择「导入并替换草稿」，核对后保存。严格版含起始规则，导入会替换已有规则，请先导出备份。导出生成可复制 JSON，不依赖 iframe 文件下载。检查「规则库」显示的条数，保存前仅草稿测试生效。起始配置只在宿主尚未保存策略时使用。
 5. 用无害标记测试。临时新增关键词 bluebird，将测试 Key 的普通输入、命中输入、重发、WebSocket 后续轮次和独立搜索送到本地模拟上游，核对命中时无下游请求。完成后移除测试规则并清除测试限制。测试页只检查文本，不发模型请求，不产生处罚。页面保存会以版本比较写入，旧草稿冲突时先导出，再撤销草稿并刷新。
@@ -44,13 +44,13 @@
 
 ## 构建与复验
 
-使用 Rust 1.99.1、Node 22、npm 和 Python 3。SDK 固定到 CPR 正式版 [v3.69.0](https://github.com/zyycn/codex-proxy-rs/tree/3f2c02fc5a213060ff8fb18527b1d1242b3cde1c)，构建不依赖相邻宿主的检出分支。打包使用同一提交的 cpr-plugin CLI，更新 SDK 前应复查宿主协议与中间件版本。
+使用 Rust 1.99.1、Node 22、npm 和 Python 3。SDK 固定到 CPR 正式版 [v3.70.0](https://github.com/zyycn/codex-proxy-rs/tree/e110812fe1b6726459ce709ec11e7cb4f59c9643)，构建不依赖相邻宿主的检出分支。打包使用同一提交的 cpr-plugin CLI，更新 SDK 前应复查宿主协议与中间件版本。
 
 ```sh
 cargo install --locked --git https://github.com/zyycn/codex-proxy-rs.git \
-  --rev 3f2c02fc5a213060ff8fb18527b1d1242b3cde1c --root "$PWD/backend/target/plugin-tools" codex-proxy-plugin-cli
+  --rev e110812fe1b6726459ce709ec11e7cb4f59c9643 --root "$PWD/backend/target/plugin-tools" codex-proxy-plugin-cli
 CPR_PLUGIN_CLI="$PWD/backend/target/plugin-tools/bin/cpr-plugin" bash scripts/package.sh
-python3 scripts/smoke.py dist/guoyi.content-guard-0.2.1-$(rustc -vV | sed -n 's/^host: //p').tar.gz
+python3 scripts/smoke.py dist/guoyi.content-guard-0.2.2-$(rustc -vV | sed -n 's/^host: //p').tar.gz
 ```
 
 smoke 仅用于自己构建且信任的同架构包，会执行包内二进制。脚本模拟宿主 RPC、版本冲突与下游，验证握手、管理页、拒绝时 next 为零、放行时正文保留、故障放行、重启和 Key 隔离。模拟状态保存在内存中。不能替代真实 CPR 数据库、客户端 SSE 与 WebSocket 全链路验收。

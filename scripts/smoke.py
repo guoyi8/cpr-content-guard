@@ -1,5 +1,6 @@
-"""Offline v7 host double. Only synthetic JSON, no network, no real keys."""
+"""Offline v9 host double. Only synthetic JSON, no network, no real keys."""
 
+import base64
 import json
 import signal
 import struct
@@ -26,32 +27,36 @@ class Host:
             exe = Path(directory) / "guard"
             exe.write_bytes(tar.extractfile(manifest["main"]).read())
             exe.chmod(0o700)
-        assert manifest["contributes"]["middleware"]["version"] == 6
-        assert manifest["engines"]["codex-proxy-rs"] == ">=3.33.0"
+        assert manifest["package"]["protocolVersion"] == 9
+        assert manifest["contributes"]["middleware"]["version"] == 7
+        assert manifest["engines"]["codex-proxy-rs"] == ">=3.70.0"
         self.process = subprocess.Popen(
             [exe], stdin=subprocess.PIPE, stdout=subprocess.PIPE
         )
         self.identity = dict(instance_id="test", generation=1, incarnation="test")
         self.send(
+            dict(type="hello"),
             dict(
-                type="hello",
-                handshake=dict(
-                    **self.identity,
-                    protocol_version=7,
-                    artifact_sha256="a" * 64,
-                    plugin_id="guoyi.content-guard",
-                    contributes=manifest["contributes"],
-                ),
+                **self.identity,
+                protocol_version=9,
+                artifact_sha256="a" * 64,
+                plugin_id="guoyi.content-guard",
+                configuration={},
+                contributes=manifest["contributes"],
             ),
-            {},
         )
-        assert self.read()[0]["type"] == "ready"
+        ready, _, _ = self.read()
+        assert ready["type"] == "ready" and ready["protocol_version"] == 9
 
-    def send(self, meta, params=None, payload=b""):
+    def send(self, meta, params=None, payload=b"", context=None):
         if params is not None:
             data = json.dumps(params).encode()
             meta["data_bytes"] = len(data)
             payload = data + payload
+        if context is not None:
+            ctx = json.dumps(context).encode()
+            meta["context_bytes"] = len(ctx)
+            payload = ctx + payload
         head = json.dumps(meta).encode()
         self.process.stdin.write(
             struct.pack(">IQ", len(head), len(payload)) + head + payload
@@ -80,7 +85,7 @@ class Host:
             request_id="test",
         )
         self.send(
-            dict(type="call", id=self.calls, context=ctx, method=method), params, body
+            dict(type="call", id=self.calls, method=method), params, body, context=ctx
         )
         if stage == "request":
             self.send(dict(type="credit", id=self.calls, bytes=65536, frames=2))
@@ -105,13 +110,8 @@ class Host:
                 out = dict(response="mock", protocol=params["protocol"], status=200)
             elif self.unavailable or (self.fail_write and op == "host.state.put") or (op == "host.keys.list" and self.directory_offline):
                 self.send(
-                    dict(
-                        type="error",
-                        id=msg["id"],
-                        error=dict(
-                            code="fault", message="offline", send_state="not_sent"
-                        ),
-                    )
+                    dict(type="error", id=msg["id"]),
+                    dict(code="fault", message="offline", send_state="not_sent"),
                 )
                 continue
             elif op == "host.keys.list":
@@ -130,15 +130,8 @@ class Host:
                 v = self.state.get(key, {}).get("version")
                 if v != data["expected_version"]:
                     self.send(
-                        dict(
-                            type="error",
-                            id=msg["id"],
-                            error=dict(
-                                code="conflict",
-                                message="conflict",
-                                send_state="not_sent",
-                            ),
-                        )
+                        dict(type="error", id=msg["id"]),
+                        dict(code="conflict", message="conflict", send_state="not_sent"),
                     )
                     continue
                 out = dict(version=(v or 0) + 1)
@@ -177,11 +170,12 @@ class Host:
             "middleware.handle",
             dict(
                 mount="request",
-                headers=[dict(name=k, value=list(v.encode())) for k, v in headers],
+                headers=[dict(name=k, value=base64.b64encode(v.encode()).decode()) for k, v in headers],
                 request_id="test",
                 client_key_id=key,
                 settings_sources={},
                 account_group_ids=[],
+                account_relation="unknown",
                 operation="query"
                 if endpoint == "/v1/models"
                 else "search"
@@ -206,7 +200,7 @@ class Host:
             framing = "json_document" if transport == "web_socket" else "raw_bytes"
             assert out["body"] == {"kind": "stream", "framing": framing}
             if transport != "web_socket":
-                assert any(header["name"] == "content-type" and bytes(header["value"]) == b"application/json"
+                assert any(header["name"] == "content-type" and base64.b64decode(header["value"], validate=True) == b"application/json"
                            for header in out["header_mutations"])
             if transport == "web_socket":
                 frame, _, wire = self.read()
@@ -226,7 +220,7 @@ class Host:
                 assert body["response"]["status"] == "failed" and body["response"]["error"] == error
             assert error["code"] == code and error["message"], error
             end, _, _ = self.read()
-            assert end["type"] == "end" and end["id"] == self.calls and not end.get("error")
+            assert end["type"] == "end" and end["id"] == self.calls and end["data_bytes"] == 0
 
     def close(self):
         self.send(dict(type="shutdown"))
