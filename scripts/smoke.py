@@ -1,4 +1,4 @@
-"""Offline v9 host double. Only synthetic JSON, no network, no real keys."""
+"""Offline v9 host double. Only synthetic requests, no network, no real keys."""
 
 import base64
 import json
@@ -166,6 +166,8 @@ class Host:
         headers=(),
     ):
         before = self.forwarded
+        if not isinstance(body, bytes):
+            body = b"" if body is None else json.dumps(body).encode()
         meta, out, _ = self.invoke(
             "middleware.handle",
             dict(
@@ -178,6 +180,8 @@ class Host:
                 account_relation="unknown",
                 operation="query"
                 if endpoint == "/v1/models"
+                else "generate_image"
+                if endpoint.startswith("/v1/images/")
                 else "search"
                 if endpoint.endswith("search")
                 else "generate",
@@ -189,7 +193,7 @@ class Host:
                 }.get(endpoint, "openai"),
                 transport=transport,
             ),
-            b"" if body is None else json.dumps(body).encode(),
+            body,
         )
         assert self.forwarded == before + int(allowed)
         if allowed:
@@ -426,9 +430,28 @@ def test(package):
             assert event["origin"] == origin and event["counted"]
         h.api("ban", dict(key="review", minutes=1))
         h.check({"input": "hello", "client_metadata": review}, key="review", code="content_guard_key_paused")
+
+        # 两个图片接口只检查暂停状态，不能写入内容事件或处罚
+        before = h.api("snapshot")
+        prompt = {"prompt": "bluebird"}
+        for endpoint in ("/v1/images/generations", "/v1/images/edits"):
+            h.check(prompt, True, endpoint=endpoint, key="images")
+            h.check(prompt, endpoint=endpoint, key="review", code="content_guard_key_paused")
+        upload = (
+            b'--edit\r\nContent-Disposition: form-data; name="prompt"\r\n\r\nbluebird\r\n'
+            b'--edit\r\nContent-Disposition: form-data; name="image"; filename="sample.png"\r\n'
+            b'Content-Type: image/png\r\n\r\n\x89PNG\r\n\x1a\n\xff\r\n--edit--\r\n'
+        )
+        h.check(upload, True, endpoint="/v1/images/edits", key="images",
+                headers=[("Content-Type", "multipart/form-data; boundary=edit")])
+        after = h.api("snapshot")
+        assert after["ledgerVersion"] == before["ledgerVersion"]
+        assert after["skipped"] == before["skipped"]
+        h.check(prompt, endpoint="/v1/images/edits/extra", key="images")
+        h.check(prompt, endpoint="/v1/responses", key="images")
         h.close()
         print(
-            "PASS: HTTP 400, fail-open, SSE, WebSocket, no next on reject, CAS, restart, isolation, Guardian attribution"
+            "PASS: HTTP 400, fail-open, SSE, WebSocket, no next on reject, CAS, restart, isolation, Guardian attribution, image endpoints and Key pauses"
         )
 
 

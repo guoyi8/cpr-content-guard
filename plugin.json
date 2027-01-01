@@ -4,7 +4,7 @@
   "license": "Apache-2.0",
   "name": "content-guard",
   "displayName": "本地内容拦截",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "在模型请求选号前检查本轮用户文字，命中本地规则时拒绝整条请求",
   "engines": {
     "codex-proxy-rs": ">=3.70.0"

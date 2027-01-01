@@ -104,6 +104,12 @@ async fn check_request(app: &App, call: &RequestCall) -> Result<Option<Denial>> 
     if ledger.bans.contains_key(key) {
         return Ok(Some(Denial::Paused));
     }
+    if matches!(
+        head.endpoint.as_str(),
+        "/v1/images/generations" | "/v1/images/edits"
+    ) {
+        return Ok(None);
+    }
     if head.operation == "query" && call.request.body.is_empty() {
         return Ok(None);
     }
